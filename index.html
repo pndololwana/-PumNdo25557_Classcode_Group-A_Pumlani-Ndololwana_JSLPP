@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanban Board</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="stylesheet" href="css/kanban.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════════════════════════════
+       DESKTOP SIDEBAR
+  ════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="images/logo-light.svg" alt="Kanban" class="logo logo-light" />
+      <img src="images/logo-dark.svg"  alt="Kanban" class="logo logo-dark"  />
+    </div>
+
+    <p class="sidebar-label">All Boards (1)</p>
+    <div class="board-item active">Launch Career</div>
+
+    <div class="sidebar-bottom">
+      <div class="theme-toggle">
+        <span class="theme-icon">&#9728;</span>
+        <div class="toggle-track" id="themeToggle">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span class="theme-icon">&#9679;</span>
+      </div>
+      <div class="hide-btn" id="hideBtn">
+        <div class="hide-icon"></div>
+        <span>Hide Sidebar</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Desktop show-sidebar ribbon -->
+  <div class="show-ribbon" id="showRibbon">Show Sidebar</div>
+
+  <!-- ═══════════════════════════════════
+       MAIN
+  ════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <!-- Desktop left: nothing (logo is in sidebar) -->
+      <!-- Mobile left: logo icon acts as menu trigger -->
+      <div class="topbar-left">
+        <button class="logo-btn" id="openMobileSidebar" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <!-- Desktop center/right -->
+      <div class="topbar-right">
+        <h1 class="board-title">Launch Career</h1>
+        <button class="add-btn"        id="openModal">+ Add New Task</button>
+        <button class="add-btn-mobile" id="openModalMobile">+</button>
+      </div>
+    </header>
+
+    <!-- Loading -->
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <p>Loading tasks...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-state" id="errorState" style="display:none;">
+      <p id="errorMessage">Something went wrong.</p>
+      <button class="add-btn" id="retryBtn">Retry</button>
+    </div>
+
+    <!-- Board -->
+    <div class="board" id="board" style="display:none;">
+      <div class="column">
+        <div class="col-header">
+          <div class="col-dot todo"></div>
+          <span class="col-title">Todo</span>
+          <span class="col-count" id="count-todo"></span>
+        </div>
+        <div class="cards" id="cards-todo" data-col="todo"></div>
+      </div>
+
+      <div class="column">
+        <div class="col-header">
+          <div class="col-dot doing"></div>
+          <span class="col-title">Doing</span>
+          <span class="col-count" id="count-doing"></span>
+        </div>
+        <div class="cards" id="cards-doing" data-col="doing"></div>
+      </div>
+
+      <div class="column">
+        <div class="col-header">
+          <div class="col-dot done"></div>
+          <span class="col-title">Done</span>
+          <span class="col-count" id="count-done"></span>
+        </div>
+        <div class="cards" id="cards-done" data-col="done"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MOBILE SIDEBAR DROPDOWN
+════════════════════════════════════ -->
+<div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop"></div>
+<div class="mobile-sidebar-dropdown" id="mobileSidebarDropdown">
+  <p class="mobile-sidebar-label">All Boards (1)</p>
+  <div class="board-item active mobile-board-item">Launch Career</div>
+  <div class="mobile-theme-row">
+    <span class="theme-icon">&#9728;</span>
+    <div class="toggle-track" id="themeToggleMobile">
+      <div class="toggle-thumb"></div>
+    </div>
+    <span class="theme-icon">&#9679;</span>
+  </div>
+  <button class="mobile-sidebar-close" id="closeMobileSidebar">&#10005;</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     ADD / EDIT TASK MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <h3 id="modalHeading">Add New Task</h3>
+      <button class="modal-close" id="cancelModal">&#10005;</button>
+    </div>
+
+    <label for="taskTitle">Title</label>
+    <input type="text" id="taskTitle" placeholder="e.g. Take a coffee break" autocomplete="off" />
+
+    <label for="taskDescription">Description</label>
+    <textarea id="taskDescription" placeholder="Take a breather and come back refreshed" rows="4"></textarea>
+
+    <label for="colSelect">Status</label>
+    <select id="colSelect">
+      <option value="todo">Todo</option>
+      <option value="doing">Doing</option>
+      <option value="done">Done</option>
+    </select>
+
+    <button class="btn-primary" id="saveTask">Create Task</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     TASK DETAIL / EDIT MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <h3>Task</h3>
+      <button class="modal-close" id="closeDetail">&#10005;</button>
+    </div>
+
+    <label for="detailTitleInput">Title</label>
+    <input type="text" id="detailTitleInput" />
+
+    <label for="detailDescInput">Description</label>
+    <textarea id="detailDescInput" rows="4"></textarea>
+
+    <label for="detailStatus">Status</label>
+    <select id="detailStatus">
+      <option value="todo">Todo</option>
+      <option value="doing">Doing</option>
+      <option value="done">Done</option>
+    </select>
+
+    <button class="btn-primary" id="saveDetail">Save Changes</button>
+    <button class="btn-danger"  id="deleteTaskBtn">Delete Task</button>
+  </div>
+</div>
+
+<script src="scrips/ui/kanban.js"></script>
+</body>
+</html>
